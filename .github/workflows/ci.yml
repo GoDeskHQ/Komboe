@@ -121,7 +121,7 @@ jobs:
     runs-on: ${{ fromJSON((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && '["ubuntu-24.04"]' || vars.RUNNER || '["ubuntu-24.04"]') }}
     timeout-minutes: 90
     env:
-      KOMBOE_BIN: ${{ github.workspace }}/server/upstream/target/ci/vaultwarden
+      KOMBOE_BIN: ${{ github.workspace }}/.ci-bin/vaultwarden
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.99.0
@@ -135,7 +135,14 @@ jobs:
           CARGO_BUILD_JOBS: "1"
           CARGO_INCREMENTAL: "0"
           CARGO_PROFILE_CI_SPLIT_DEBUGINFO: "off"
-        run: cargo build --features sqlite --bin vaultwarden --profile ci
+        run: |
+          set -eu
+          cargo build --features sqlite --bin vaultwarden --profile ci
+          mkdir -p "${GITHUB_WORKSPACE}/.ci-bin"
+          cp -f target/ci/vaultwarden "${GITHUB_WORKSPACE}/.ci-bin/vaultwarden"
+          chmod +x "${GITHUB_WORKSPACE}/.ci-bin/vaultwarden"
+          # Drop compile artifacts so webpack has RAM left on this runner.
+          rm -rf target
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -148,8 +155,10 @@ jobs:
       - name: Build the self-hosted web vault
         working-directory: clients/upstream
         env:
-          NODE_OPTIONS: --max-old-space-size=5120
-        run: npm run dist:oss:selfhost --workspace @bitwarden/web-vault
+          NODE_OPTIONS: --max-old-space-size=3072
+          NODE_ENV: production
+          ENV: selfhosted
+        run: npm run build:oss --workspace @bitwarden/web-vault -- --parallelism=1
       - name: Built web vault has no Bitwarden branding
         run: |
           python3 scripts/check_branding.py --built clients/upstream/apps/web/build
@@ -174,7 +183,6 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Unlock a real encrypted cipher with PIN and pattern
         env:
-          KOMBOE_BIN: server/upstream/target/debug/vaultwarden
           KOMBOE_SHOTS: ${{ github.workspace }}/angular-shots
         run: node tests/features/angular_vault_unlock.mjs
       - uses: actions/upload-artifact@v4

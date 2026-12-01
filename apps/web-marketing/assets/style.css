@@ -168,12 +168,13 @@ pre{padding:12px;overflow:auto;font-size:13px}
 .dash-actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
 @media(max-width:860px){
   .vault-app > header{display:block}
+  .vault-app #menu{display:none}
+  .vault-app .links{display:none}
   .shell{display:block;padding:0}
-  .sidebar{position:fixed;z-index:45;inset:12px auto 12px 12px;width:min(86vw,300px);transform:translateX(calc(-100% - 24px));transition:transform .24s ease}
+  .sidebar{position:fixed;z-index:45;inset:12px auto 12px 12px;width:min(86vw,300px);height:auto;max-height:calc(100vh - 24px);transform:translateX(calc(-100% - 24px));transition:transform .24s ease}
   .sidebar.mobile-expanded{transform:none}
-  .sidebar-open{display:none}
+  .sidebar-open{display:inline-flex;position:fixed;top:12px;right:24px;z-index:50;min-width:44px;min-height:44px}
   .vault-app .shell-main{padding:16px 16px 28px}
-  .sidebar{height:auto;max-height:calc(100vh - 24px)}
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
