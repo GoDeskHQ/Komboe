@@ -1,4 +1,8 @@
 document.getElementById("menu")?.addEventListener("click", () => {
+  if (document.body.classList.contains("vault-app")) {
+    document.getElementById("sidebar")?.classList.toggle("mobile-expanded");
+    return;
+  }
   document.querySelector(".links")?.classList.toggle("open");
 });
 
@@ -41,3 +45,31 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const detected = document.getElementById("detected");
   if (detected) detected.textContent = (os || "this device") + (browser ? " · " + browser : "");
 })();
+
+const sidebar = document.getElementById("sidebar");
+const shell = document.getElementById("shell");
+document.getElementById("collapse")?.addEventListener("click", () => {
+  sidebar?.classList.toggle("collapsed");
+  shell?.classList.toggle("collapsed-nav");
+});
+document.getElementById("sidebar-open")?.addEventListener("click", () => {
+  sidebar?.classList.toggle("mobile-expanded");
+});
+document.getElementById("sidebar-logout")?.addEventListener("click", () => {
+  document.getElementById("dash-logout")?.click();
+});
+const jump = document.getElementById("sidebar-search");
+jump?.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter") return;
+  const q = jump.value.trim().toLowerCase();
+  const hit = [...document.querySelectorAll(".side-nav .nav-item")].find((a) =>
+    a.textContent.toLowerCase().includes(q)
+  );
+  if (hit) hit.click();
+});
+document.addEventListener("keydown", (event) => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k" && jump) {
+    event.preventDefault();
+    jump.focus();
+  }
+});

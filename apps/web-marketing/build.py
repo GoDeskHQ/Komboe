@@ -38,21 +38,48 @@ def page(fn, title, body, pre="", desc="", crumbs=None, extra=()):
         os.makedirs(os.path.join(HERE, "assets/ld"), exist_ok=True)
         open(os.path.join(HERE, "assets", "ld", name + ".json"), "w").write(json.dumps(obj, ensure_ascii=False))
         lds.append(ld_script(pre, name))
-    login = f'<a href="{pre}index.html#signin">Log in</a>'
+    login = f'<a href="{pre}login.html">Log in</a>'
+    is_vault = fn.startswith("vault/")
+    is_auth = fn in ("login.html", "signup.html")
+    body_cls = "vault-app" if is_vault else ("auth-page" if is_auth else "")
+    body_attr = f' class="{body_cls}"' if body_cls else ""
+    if is_vault:
+        shell_open = f"""<button type="button" class="sidebar-open btn" id="sidebar-open" aria-label="Open menu">Menu</button>
+<div class="shell" id="shell"><aside class="sidebar" id="sidebar">
+<div class="sidebar-top"><a class="brand" href="{pre}index.html"><img src="{pre}assets/img/logo-96.webp" width="36" height="36" alt="Komboe padlock-K logo"><span class="brand-name sidebar-text">Komboe</span></a>
+<button type="button" id="collapse" class="btn eye" aria-label="Collapse sidebar">‹</button></div>
+<label class="sidebar-search"><input id="sidebar-search" type="search" placeholder="Jump to a feature" aria-label="Jump to a feature"><kbd>Ctrl K</kbd></label>
+<nav class="side-nav" aria-label="Vault">
+<a class="nav-item on" href="{pre}vault/">Overview</a>
+<a class="nav-item" href="{pre}downloads/">Downloads</a>
+<a class="nav-item" href="{pre}features.html">Features</a>
+<a class="nav-item" href="{pre}security.html">Security</a>
+<a class="nav-item" href="{pre}pricing.html">Pricing</a>
+<a class="nav-item" href="{pre}developers.html">Developers</a>
+<a class="nav-item" href="#email-interval">Email timing</a>
+<a class="nav-item" href="#assistant">Assistant</a>
+</nav>
+<div class="sidebar-bottom"><p class="fine sidebar-text" id="sidebar-user"></p>
+<button type="button" class="btn full" id="sidebar-logout">Sign out</button></div>
+</aside><div class="shell-main">"""
+        shell_close = "</div></div>"
+    else:
+        shell_open = ""
+        shell_close = ""
     return EXT(f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{full}</title><meta name="description" content="{H.escape(desc)}">{robots}<link rel="canonical" href="{url}">{alt}
 <meta property="og:type" content="website"><meta property="og:site_name" content="Komboe"><meta property="og:title" content="{H.escape(full)}"><meta property="og:description" content="{H.escape(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}/assets/img/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Komboe padlock-K logo"><meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{H.escape(full)}"><meta name="twitter:description" content="{H.escape(desc)}"><meta name="twitter:image" content="{BASE}/assets/img/og.png">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
-<link rel="icon" href="{pre}assets/img/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="{pre}assets/img/favicon-32.png"><link rel="apple-touch-icon" href="{pre}assets/img/apple-touch-icon-180.png"><link rel="manifest" href="{pre}site.webmanifest"><meta name="theme-color" content="#09080f">
-<link rel="preload" href="{pre}assets/fonts/Sora-Variable.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{pre}assets/style.css">{"".join(lds)}</head><body>
-<a class="skip" href="#main">Skip to content</a><header><div class="wrap nav"><a class="brand" href="{pre}index.html"><img src="{pre}assets/img/logo-96.webp" width="34" height="34" alt="Komboe logo">Komboe</a><button id="menu" type="button" aria-label="Menu">Menu</button>
+<link rel="icon" href="{pre}assets/img/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="{pre}assets/img/favicon-32.png"><link rel="apple-touch-icon" href="{pre}assets/img/apple-touch-icon-180.png"><link rel="manifest" href="{pre}site.webmanifest"><meta name="theme-color" content="#f0ede7">
+<link rel="preload" href="{pre}assets/fonts/Sora-Variable.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{pre}assets/style.css">{"".join(lds)}</head><body{body_attr}>
+<a class="skip" href="#main">Skip to content</a><header><div class="wrap nav"><a class="brand" href="{pre}index.html"><img src="{pre}assets/img/logo-96.webp" width="34" height="34" alt="Komboe padlock-K logo">Komboe</a><button id="menu" type="button" aria-label="Menu">Menu</button>
 <nav class="links" aria-label="Main">{nav}{login}<a class="btn p" href="{pre}signup.html">Get started</a></nav></div></header>
-<main id="main">{body}</main>
+{shell_open}<main id="main">{body}</main>
 <aside id="assistant" class="card glass assistant wrap" aria-label="Komboe assistant"><h2>Komboe assistant</h2><p class="fine">Asks your Komboe agent after you sign in. It can explain a feature, suggest next steps, or generate a password. It never reads vault items.</p>
 <form id="assistant-form"><label class="field">Feature <input id="assistant-q" name="feature" maxlength="80" placeholder="passkeys"></label><div class="row"><button class="btn p" type="submit">Explain</button><button class="btn" id="assistant-password" type="button">Generate a password</button><button class="btn" id="assistant-steps" type="button">Suggest next steps</button></div></form>
 <pre id="assistant-out" class="out"></pre></aside>
-<footer><div class="wrap"><div><b>Komboe</b> · Zero-knowledge password manager</div><nav aria-label="Footer"><a href="{pre}features.html">Features</a> · <a href="{pre}security.html">Security</a> · <a href="{pre}pricing.html">Pricing</a> · <a href="{pre}downloads/">Downloads</a> · <a href="{pre}developers.html">Developers</a> · <a href="{pre}features.html#open-source">Source</a> · <a href="{pre}privacy.html">Privacy</a> · <a href="{pre}terms.html">Terms</a></nav><div>{"© 2026 GODESK IO LLC" if fn in ("privacy.html", "terms.html") else "© 2026 Komboe"}</div></div></footer>
+<footer><div class="wrap"><div><b>Komboe</b> · Zero-knowledge password manager</div><nav aria-label="Footer"><a href="{pre}features.html">Features</a> · <a href="{pre}security.html">Security</a> · <a href="{pre}pricing.html">Pricing</a> · <a href="{pre}downloads/">Downloads</a> · <a href="{pre}developers.html">Developers</a> · <a href="{pre}features.html#open-source">Source</a> · <a href="{pre}privacy.html">Privacy</a> · <a href="{pre}terms.html">Terms</a></nav><div>{"© 2026 GODESK IO LLC" if fn in ("privacy.html", "terms.html") else "© 2026 Komboe"}</div></div></footer>{shell_close}
 <script src="{pre}assets/vendor/argon2.js" defer></script><script src="{pre}assets/app.js" defer></script>
 <script src="{pre}assets/auth.js" type="module"></script><script src="{pre}assets/agent.js" type="module"></script><script src="{pre}assets/vault.js" type="module"></script>
 </body></html>""")
@@ -107,9 +134,12 @@ SIGNIN = '''<div class="card glass signin" id="signin"><h2>Sign in</h2>
 <a class="btn p full" id="open-dashboard" href="vault/" hidden>Open dashboard</a>
 <noscript><p class="fine">Sign-in runs in the browser so your master password is hashed before it is sent.</p></noscript>
 </div>'''
-home = f'''<section class="hero"><div class="wrap hero-grid"><div class="hero-copy"><img class="logo" src="assets/img/logo-240.webp" width="96" height="96" alt="Komboe padlock-K logo" fetchpriority="high">
+home = f'''<section class="hero photo-hero" aria-label="Komboe"><div class="hero-media" role="img" aria-label="Open bank vault, photograph by Carol M. Highsmith, Library of Congress."></div>
+<div class="wrap hero-copy"><img class="logo" src="assets/img/logo-240.webp" width="96" height="96" alt="Komboe padlock-K logo" fetchpriority="high">
 <h1>Your secrets.<br><span class="grad">Only yours.</span></h1><p>Komboe is a zero-knowledge password manager. Your master password stays on this device, and there is no backdoor and no admin password reset.</p>
-<div class="cta"><a class="btn" href="downloads/">Download Komboe</a></div></div>{SIGNIN}</div></section>
+<div class="cta"><a class="btn p" href="signup.html">Get started</a><a class="btn" href="downloads/">Download Komboe</a></div>
+<p class="hero-credit">Photograph: Carol M. Highsmith, <cite>Open bank vault</cite>, Library of Congress, Prints and Photographs Division. No known restrictions on publication. <a href="https://www.loc.gov/item/2011635760/">LOC item 2011635760</a>.</p></div></section>
+<section class="gate-band" aria-label="Sign in"><div class="split-auth"><div class="gate-crest"><img class="gate-logo" src="assets/img/logo-240.webp" width="240" height="240" alt="Komboe padlock-K logo"><p>One account. Encrypted on your device.</p></div>{SIGNIN}</div></section>
 <section><div class="wrap"><h2>Everything in one vault</h2><p class="lead">One encrypted home for every login, passkey and secret, on every device you use.</p>{cards(FEAT[:4])}<p class="sso"><a href="features.html">See all features</a></p></div></section>
 <section class="band"><div class="wrap split"><div><h2>Zero-knowledge by design</h2><p class="lead">Your master password never leaves your device. Vault contents are encrypted before upload. Account metadata is described in the <a href="privacy.html">Privacy Policy</a>.</p><a class="btn" href="security.html">How Komboe protects you</a></div>
 {cards([("🚫", "No backdoor", "There is no master key and no way for Komboe to decrypt your data."), ("🔁", "No admin reset", "Admins cannot reset your master password. Keep your recovery kit safe.")])}</div></section>
@@ -233,12 +263,15 @@ downloads = (
 )
 def auth(mode):
     sg = mode == "signup"
-    return f"""<section class="hero"><div class="wrap"><div class="card glass auth"><img src="assets/img/logo-96.webp" alt="Komboe logo" width="52" height="52"><h1>{"Create your Komboe account" if sg else "Log in to Komboe"}</h1>
-<p>{"One Komboe account syncs the web vault, browser extensions, phone, desktop, command line and the assistant." if sg else "Use the sign-in form on the home page. It is the same account as the web vault."}</p>
-<ul class="steps"><li>{"Choose your email and a strong master password" if sg else "Enter your email and master password"}</li><li>{"You can add a passkey and two-step login later" if sg else "If two-step login is on, the form asks for the code"}</li><li>Your vault is decrypted on your device only</li></ul>
-<a class="btn p full" href="{"signup.html" if sg else "index.html#signin"}">{"Create account" if sg else "Sign in on the home page"}</a>
+    if not sg:
+        return f"""<div class="auth-wrap"><div class="gate-crest auth-visual"><img class="gate-logo" src="assets/img/logo-240.webp" width="240" height="240" alt="Komboe padlock-K logo"><p>Your secrets. Only yours.</p></div>{SIGNIN}</div>"""
+    return f"""<div class="auth-wrap"><div class="gate-crest auth-visual"><img class="gate-logo" src="assets/img/logo-240.webp" width="240" height="240" alt="Komboe padlock-K logo"><p>One account. Encrypted on your device.</p></div>
+<div class="card glass auth"><h1>Create your Komboe account</h1>
+<p>One Komboe account syncs the web vault, browser extensions, phone, desktop, command line and the assistant.</p>
+<ul class="steps"><li>Choose your email and a strong master password</li><li>You can add a passkey and two-step login later</li><li>Your vault is decrypted on your device only</li></ul>
+<a class="btn p full" href="signup.html">Create account</a>
 <p class="sso">Your master password is hashed in the browser. Komboe stores the hash, not the password, and cannot reset it.</p>
-<p class="sso">{'Already have an account? <a href="index.html#signin">Log in</a>' if sg else 'New here? <a href="signup.html">Create account</a>'}</p></div></div></section>"""
+<p class="sso">Already have an account? <a href="login.html">Log in</a></p></div></div>"""
 dev = '<section class="hero"><div class="wrap"><h1>Developers</h1><p>Komboe is open source. Self-host it, and read how the vault is protected from the features page.</p><div class="cta"><a class="btn p" href="features.html#open-source">Source</a></div></div></section><section><div class="wrap"><h2>Resources</h2>' + cards([
     ("🗄️", "Self-host", "Run your own Komboe server from the container image. Local accounts are the default. Enterprise single sign-on is optional."),
     ("⌨️", "Command line", "komboe and komboe-run script the vault and pass secrets into a process with komboe://item/field references."),
@@ -266,7 +299,7 @@ META = {
     "pricing.html": ("Pricing", "Komboe plans for individuals, families and businesses. The free tier is available now.", "Pricing"),
     "downloads.html": ("Downloads", "Download Komboe for Android, desktop, browser extensions, the command line, and watch apps. Each file shows its version, size, SHA-256, and release date.", "Downloads"),
     "developers.html": ("Developers", "Komboe developer resources: source, self-hosting, command line, the assistant and security disclosure.", "Developers"),
-    "login.html": ("Log in", "Sign in to Komboe from the home page. One account for every Komboe app.", "Log in"),
+    "login.html": ("Log in", "Sign in to Komboe. One account for every Komboe app.", "Log in"),
     "signup.html": ("Sign up", "Create your Komboe account with your email and master password.", "Sign up"),
     "privacy.html": ("Privacy Policy (draft)", "Draft Komboe privacy policy: what data we collect, why, your rights, and how your vault stays encrypted. Pending legal review.", "Privacy"),
     "terms.html": ("Terms of Service (draft)", "Draft Komboe terms of service for the hosted password manager. Pending legal review.", "Terms"),
@@ -292,7 +325,8 @@ def u(f):
 
 open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u(f)}</loc></url>\n" for f in pages if f not in ("privacy.html", "terms.html")) + "</urlset>\n")
 open("robots.txt", "w").write("User-agent: *\nDisallow: /\n" if STAGING else f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
-DASH = '''<section class="hero"><div class="wrap"><h1>Your vault</h1><div id="dashboard" class="card glass" data-mode="vault"><p id="dash-status">Loading your vault…</p><div id="dash-body" hidden><h2 id="dash-name">Your vault</h2><p>Signed in as <b id="dash-email"></b></p><p class="fine">Items in this vault: <b id="dash-count"></b></p><p class="fine" id="device-unlock-note"></p>
+DASH = '''<section class="hero"><div class="wrap"><h1>Your vault</h1><div id="dashboard" class="card glass" data-mode="vault"><p id="dash-status">Loading your vault…</p><div id="dash-body" hidden><h2 id="dash-name">Your vault</h2><p>Signed in as <b id="dash-email"></b></p><p class="fine">Items in this vault: <b id="dash-count"></b></p><p class="fine" id="dash-types" hidden></p><p class="fine" id="device-unlock-note"></p>
+<div class="dash-actions"><a class="btn p" href="../downloads/">Downloads</a><a class="btn" href="#email-interval">Email timing</a><a class="btn" href="#assistant">Assistant</a></div>
 <label class="field">Email code on the next sign-in after
 <select id="email-interval"></select></label>
 <p class="fine" id="email-interval-help">The timer starts when an email code is accepted on this device. Failed sign-ins and opening the vault do not extend it. Never turns off only this timer. An authenticator, passkey, or other required check still applies.</p>
