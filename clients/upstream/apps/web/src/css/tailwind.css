@@ -139,13 +139,13 @@
  * The vault header wordmark reuses the side-nav foreground token, which is white
  * in both themes. That is correct on the dark side nav and invisible on the light
  * header (background-alt is near white). Unlayered so it beats the utility.
- * Navy on light, cream on dark.
+ * Official ink on light, cream on dark.
  */
 .theme_light bit-landing-header .tw-fill-fg-nav {
-  fill: #0b1b33;
+  fill: #060601;
 }
 .theme_dark bit-landing-header .tw-fill-fg-nav {
-  fill: #f0ece7;
+  fill: #f0ede7;
 }
 
 /* Komboe premium design pass: official black padlock-K on off-white. Ink + cream, no gold. */
@@ -169,12 +169,6 @@ html.theme_light body {
 }
 html.theme_dark body {
   background-color: #161512 !important;
-}
-.theme_light bit-landing-header .tw-fill-fg-nav {
-  fill: #060601;
-}
-.theme_dark bit-landing-header .tw-fill-fg-nav {
-  fill: #f0ede7;
 }
 
 /* Half-and-half logo login */

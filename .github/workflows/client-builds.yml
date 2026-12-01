@@ -31,6 +31,7 @@ jobs:
       - name: Unpacked desktop app has no Bitwarden branding
         run: python3 scripts/check_branding.py --built clients/upstream/apps/desktop/dist/linux-unpacked
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: desktop-linux-unsigned
           path: |
@@ -59,6 +60,7 @@ jobs:
       - name: Unpacked desktop app has no Bitwarden branding
         run: python scripts/check_branding.py --built clients/upstream/apps/desktop/dist/win-unpacked
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: desktop-windows-unsigned
           path: |
@@ -117,6 +119,7 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: android-release-status
           path: dist/*
@@ -219,6 +222,7 @@ jobs:
           PY
           python3 "$GITHUB_WORKSPACE/tests/features/android_feed_match.py" "$GITHUB_WORKSPACE/dist"
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: android-fdroid-debug
           path: dist/*
@@ -279,6 +283,7 @@ jobs:
           print("checksum assets", [(a["id"], a["status"], a["sha256"]) for a in manifest["assets"]])
           PY
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: komboe-downloads-checksums
           path: dist/komboe-downloads.json

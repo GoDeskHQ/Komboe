@@ -69,6 +69,11 @@ jobs:
       - name: Server unit tests
         working-directory: server/upstream
         run: cargo test --features sqlite --bin vaultwarden -- never_and_window codes_expire email_is_not login_name_shape login_name_uses a_miss_is_stable restore_replaces
+      - name: Build the server binary for marketing e2e
+        working-directory: server/upstream
+        env:
+          CARGO_BUILD_JOBS: "2"
+        run: cargo build --features sqlite --bin vaultwarden
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -89,6 +94,7 @@ jobs:
       - name: Signed-in vault, downloads page, and PIN enroll/unlock/failure
         run: node tests/features/ui_proof.mjs
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: always()
         with:
           name: marketing-screenshots
@@ -129,7 +135,7 @@ jobs:
           root = Path("clients/upstream/apps/web/build")
           css = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in root.rglob("*.css"))
           js = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in root.rglob("*.js"))
-          missing = [n for n in ("bit-landing-header .tw-fill-fg-nav", "#0b1b33", "#f0ece7") if n not in css]
+          missing = [n for n in ("bit-landing-header .tw-fill-fg-nav", "#060601", "#f0ede7") if n not in css]
           if missing:
               raise SystemExit("built vault CSS is missing header logo contrast: " + ", ".join(missing))
           notice = "Bitwarden clients (© Bitwarden Inc., GPL-3.0)"
@@ -149,6 +155,7 @@ jobs:
           KOMBOE_SHOTS: ${{ github.workspace }}/angular-shots
         run: node tests/features/angular_vault_unlock.mjs
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: always()
         with:
           name: angular-vault-screenshots
@@ -201,6 +208,7 @@ jobs:
       - name: Built extension zip has no Bitwarden branding
         run: python3 scripts/check_branding.py --built dist/komboe-chrome-mv3.zip
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: komboe-chrome-mv3
           path: dist/*
