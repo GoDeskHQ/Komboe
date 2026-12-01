@@ -73,6 +73,8 @@ jobs:
   marketing:
     runs-on: ${{ fromJSON((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && '["ubuntu-24.04"]' || vars.RUNNER || '["ubuntu-24.04"]') }}
     timeout-minutes: 90
+    env:
+      KOMBOE_BIN: ${{ github.workspace }}/server/upstream/target/ci/vaultwarden
     steps:
       - uses: actions/checkout@v4
       - name: Built marketing site has no Bitwarden branding
@@ -86,7 +88,9 @@ jobs:
         working-directory: server/upstream
         env:
           CARGO_BUILD_JOBS: "1"
-        run: cargo build --features sqlite --bin vaultwarden
+          CARGO_INCREMENTAL: "0"
+          CARGO_PROFILE_CI_SPLIT_DEBUGINFO: "off"
+        run: cargo build --features sqlite --bin vaultwarden --profile ci
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -116,6 +120,8 @@ jobs:
   angular-vault:
     runs-on: ${{ fromJSON((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && '["ubuntu-24.04"]' || vars.RUNNER || '["ubuntu-24.04"]') }}
     timeout-minutes: 90
+    env:
+      KOMBOE_BIN: ${{ github.workspace }}/server/upstream/target/ci/vaultwarden
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.99.0
@@ -127,7 +133,9 @@ jobs:
         working-directory: server/upstream
         env:
           CARGO_BUILD_JOBS: "1"
-        run: cargo build --features sqlite --bin vaultwarden
+          CARGO_INCREMENTAL: "0"
+          CARGO_PROFILE_CI_SPLIT_DEBUGINFO: "off"
+        run: cargo build --features sqlite --bin vaultwarden --profile ci
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
