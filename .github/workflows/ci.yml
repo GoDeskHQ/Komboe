@@ -54,6 +54,22 @@ jobs:
             exit 1
           fi
 
+  marketing-unit:
+    runs-on: ${{ fromJSON((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && '["ubuntu-24.04"]' || vars.RUNNER || '["ubuntu-24.04"]') }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.99.0
+      - run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: server/upstream
+      - name: Server unit tests
+        working-directory: server/upstream
+        env:
+          CARGO_BUILD_JOBS: "1"
+        run: cargo test --features sqlite --bin vaultwarden -- never_and_window codes_expire email_is_not login_name_shape login_name_uses a_miss_is_stable restore_replaces
+
   marketing:
     runs-on: ${{ fromJSON((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && '["ubuntu-24.04"]' || vars.RUNNER || '["ubuntu-24.04"]') }}
     timeout-minutes: 45
@@ -66,13 +82,10 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: server/upstream
-      - name: Server unit tests
-        working-directory: server/upstream
-        run: cargo test --features sqlite --bin vaultwarden -- never_and_window codes_expire email_is_not login_name_shape login_name_uses a_miss_is_stable restore_replaces
       - name: Build the server binary for marketing e2e
         working-directory: server/upstream
         env:
-          CARGO_BUILD_JOBS: "2"
+          CARGO_BUILD_JOBS: "1"
         run: cargo build --features sqlite --bin vaultwarden
       - uses: actions/setup-node@v4
         with:
@@ -84,7 +97,7 @@ jobs:
       - run: bash e2e/run.sh
         working-directory: apps/web-marketing
         env:
-          CARGO_BUILD_JOBS: "2"
+          CARGO_BUILD_JOBS: "1"
       - name: Timed email sign-in against the built server and a local mail sink
         run: python3 tests/features/email_interval_flow.py
       - name: Marketing sign-in keeps mixed-case salts and lowercased accounts
@@ -112,6 +125,8 @@ jobs:
           workspaces: server/upstream
       - name: Build the server the vault test logs into
         working-directory: server/upstream
+        env:
+          CARGO_BUILD_JOBS: "1"
         run: cargo build --features sqlite --bin vaultwarden
       - uses: actions/setup-node@v4
         with:
@@ -215,7 +230,7 @@ jobs:
 
   image:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [checks, marketing, angular-vault, extension]
+    needs: [checks, marketing-unit, marketing, angular-vault, extension]
     permissions:
       contents: read
       packages: write
