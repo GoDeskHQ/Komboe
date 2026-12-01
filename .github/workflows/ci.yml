@@ -14,7 +14,9 @@ jobs:
       - name: Sender, backup, and update checks
         run: |
           set -eu
-          python3 -m pip install --quiet Pillow fonttools brotli
+          python3 -m venv /tmp/komboe-ci
+          /tmp/komboe-ci/bin/pip install --quiet Pillow fonttools brotli
+          export PATH="/tmp/komboe-ci/bin:$PATH"
           python3 scripts/check_branding.py --source
           python3 tests/features/downloads_manifest.py
           python3 tests/features/smtp_from.py
