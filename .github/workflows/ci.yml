@@ -158,7 +158,7 @@ jobs:
       - name: Build the self-hosted web vault
         working-directory: clients/upstream
         env:
-          NODE_OPTIONS: --max-old-space-size=4096
+          NODE_OPTIONS: --max-old-space-size=6144
           NODE_ENV: production
           ENV: selfhosted
         run: |
