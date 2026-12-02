@@ -53,6 +53,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
+      # signAndEditExecutable=false: this is an unsigned package. Otherwise electron-builder still
+      # extracts winCodeSign, which fails without SeCreateSymbolicLinkPrivilege (admin or Developer Mode).
       - name: Build an unsigned Windows desktop package
         working-directory: clients/upstream
         env:
@@ -62,7 +64,7 @@ jobs:
           npm ci
           npm run build:oss --workspace @bitwarden/desktop
           cd apps/desktop
-          npx electron-builder --win nsis --x64 -p never --config.win.target=nsis
+          npx electron-builder --win nsis --x64 -p never --config.win.target=nsis --config.win.signAndEditExecutable=false
       - name: Unpacked desktop app has no Bitwarden branding
         run: python scripts/check_branding.py --built clients/upstream/apps/desktop/dist/win-unpacked
       - uses: actions/upload-artifact@v4
