@@ -6,7 +6,9 @@ on:
 
 jobs:
   desktop-linux:
-    runs-on: ${{ fromJSON((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && '["ubuntu-24.04"]' || vars.RUNNER || '["ubuntu-24.04"]') }}
+    # Heavy runner (12 GiB): the shared ubuntu-24.04 docker runner has a ~4 GiB cap and a 60 min job cap,
+    # which killed the webpack and Gradle builds. The three Linux jobs run one after another.
+    runs-on: ${{ fromJSON((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && '["ubuntu-24.04"]' || '["self-hosted","heavy"]') }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -23,7 +25,11 @@ jobs:
           set -eu
           npm install -g npm@11.6.2
           npm ci
-          npm run build:oss --workspace @bitwarden/desktop
+          export NODE_OPTIONS=--max-old-space-size=6144
+          awk '/MemTotal:|MemAvailable:/ {print}' /proc/meminfo
+          for part in preload main renderer; do
+            npm run "build:oss:$part" --workspace @bitwarden/desktop
+          done
           cd apps/desktop
           npx electron-builder --linux deb AppImage --x64 -p never
           ls -l dist
@@ -68,7 +74,11 @@ jobs:
             clients/upstream/apps/desktop/dist/latest.yml
 
   android-release:
-    runs-on: ${{ fromJSON((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && '["ubuntu-24.04"]' || vars.RUNNER || '["ubuntu-24.04"]') }}
+    # Heavy runner (12 GiB): the shared ubuntu-24.04 docker runner has a ~4 GiB cap and a 60 min job cap,
+    # which killed the webpack and Gradle builds. The three Linux jobs run one after another.
+    runs-on: ${{ fromJSON((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && '["ubuntu-24.04"]' || '["self-hosted","heavy"]') }}
+    needs: [desktop-linux]
+    if: always()
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -125,7 +135,11 @@ jobs:
           path: dist/*
 
   android-debug:
-    runs-on: ${{ fromJSON((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && '["ubuntu-24.04"]' || vars.RUNNER || '["ubuntu-24.04"]') }}
+    # Heavy runner (12 GiB): the shared ubuntu-24.04 docker runner has a ~4 GiB cap and a 60 min job cap,
+    # which killed the webpack and Gradle builds. The three Linux jobs run one after another.
+    runs-on: ${{ fromJSON((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && '["ubuntu-24.04"]' || '["self-hosted","heavy"]') }}
+    needs: [android-release]
+    if: always()
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -133,6 +147,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      - name: Tools the Android build needs on the Debian heavy runner
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends unzip python3-venv python3-pip
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           cmdline-tools-version: "15859902"
@@ -158,7 +174,7 @@ jobs:
             echo "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 -d > "$HOME/.android/debug.keystore"
           fi
           cd /tmp/bw-android
-          ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx3g :app:assembleFdroidDebug
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx4g -Pkotlin.daemon.jvmargs=-Xmx2g :app:assembleFdroidDebug
           apk=$(find app/build/outputs/apk -name '*.apk' | head -1)
           python3 "$GITHUB_WORKSPACE/scripts/check_branding.py" --built "$apk"
           mkdir -p "$GITHUB_WORKSPACE/dist"
