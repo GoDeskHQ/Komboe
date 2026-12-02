@@ -117,12 +117,15 @@ jobs:
           name: marketing-screenshots
           path: apps/web-marketing/e2e/screenshots/*
 
-  angular-vault-server:
-    # Compile the sqlite server in its own job so webpack starts in a fresh
-    # container with a clean memory budget. The 3GB heap in the combined job
-    # was still SIGKILL'd (exit 137).
-    runs-on: ${{ fromJSON((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && '["ubuntu-24.04"]' || vars.RUNNER || '["ubuntu-24.04"]') }}
-    timeout-minutes: 45
+  angular-vault:
+    # Runs on the GoDesk3 heavy runner (8 GiB VM). The shared ubuntu-24.04 docker runner
+    # has a ~4 GiB dind cap: webpack was SIGKILL'd there (exit 137). Artifact upload and
+    # download are not supported on GitGoat, so Rust and webpack stay in one job; the Rust
+    # target dir is deleted before webpack starts.
+    runs-on: ${{ fromJSON((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && '["ubuntu-24.04"]' || '["self-hosted","heavy"]') }}
+    timeout-minutes: 90
+    env:
+      KOMBOE_BIN: ${{ github.workspace }}/.ci-bin/vaultwarden
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.99.0
@@ -143,56 +146,6 @@ jobs:
           cp -f target/ci/vaultwarden "${GITHUB_WORKSPACE}/.ci-bin/vaultwarden"
           chmod +x "${GITHUB_WORKSPACE}/.ci-bin/vaultwarden"
           rm -rf target
-      - name: Upload the ci-profile server binary
-        uses: actions/upload-artifact@v4
-        continue-on-error: true
-        with:
-          name: komboe-vaultwarden-ci
-          path: .ci-bin/vaultwarden
-          if-no-files-found: error
-      - name: Stash the binary on the runner for GitGoat
-        # upload-artifact@v4 is unreliable on GitGoat; the webpack job can
-        # also pick the binary up from this host path on the same runner.
-        if: always()
-        run: |
-          set -eu
-          src="${GITHUB_WORKSPACE}/.ci-bin/vaultwarden"
-          if [[ ! -x "$src" ]]; then
-            echo "no ci-profile binary to stash"
-            exit 0
-          fi
-          mkdir -p /workspace/komboe-ci-bin
-          cp -f "$src" "/workspace/komboe-ci-bin/vaultwarden-${GITHUB_SHA}"
-          chmod +x "/workspace/komboe-ci-bin/vaultwarden-${GITHUB_SHA}"
-
-  angular-vault:
-    needs: [angular-vault-server]
-    runs-on: ${{ fromJSON((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && '["ubuntu-24.04"]' || vars.RUNNER || '["ubuntu-24.04"]') }}
-    timeout-minutes: 90
-    env:
-      KOMBOE_BIN: ${{ github.workspace }}/.ci-bin/vaultwarden
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: komboe-vaultwarden-ci
-          path: .ci-bin
-      - name: Ensure the ci-profile server binary is present
-        run: |
-          set -eu
-          mkdir -p .ci-bin
-          if [[ ! -x .ci-bin/vaultwarden ]]; then
-            src="/workspace/komboe-ci-bin/vaultwarden-${GITHUB_SHA}"
-            if [[ -x "$src" ]]; then
-              cp -f "$src" .ci-bin/vaultwarden
-            else
-              echo "vaultwarden ci binary was not in the artifact or the runner stash" >&2
-              exit 1
-            fi
-          fi
-          chmod +x .ci-bin/vaultwarden
-          test -x .ci-bin/vaultwarden
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -205,13 +158,13 @@ jobs:
       - name: Build the self-hosted web vault
         working-directory: clients/upstream
         env:
-          NODE_OPTIONS: --max-old-space-size=3072
+          NODE_OPTIONS: --max-old-space-size=4096
           NODE_ENV: production
           ENV: selfhosted
         run: |
           set -eu
           awk '/MemTotal:|MemAvailable:/ {print}' /proc/meminfo
-          npm run build:oss --workspace @bitwarden/web-vault -- --parallelism=1 --devtool false
+          npm run build:oss --workspace @bitwarden/web-vault -- --parallelism=1
       - name: Built web vault has no Bitwarden branding
         run: |
           python3 scripts/check_branding.py --built clients/upstream/apps/web/build
@@ -248,7 +201,8 @@ jobs:
   extension:
     # Builds the Chromium MV3 zip inside the existing clients image and uploads it.
     # Does not push to GHCR and does not publish a store listing.
-    runs-on: ${{ fromJSON((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && '["ubuntu-24.04"]' || vars.RUNNER || '["ubuntu-24.04"]') }}
+    # Heavy runner: the clients image builds webpack with a 6 GiB heap; the shared docker runner hangs.
+    runs-on: ${{ fromJSON((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && '["ubuntu-24.04"]' || '["self-hosted","heavy"]') }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
