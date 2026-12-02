@@ -13,9 +13,9 @@ def main():
     sandbox = SANDBOX.read_text()
     assert not re.search(r"(?m)^\s*build\s*:", text)
     assert "pull_policy:" not in text
-    assert "ghcr.io/godeskio/komboe-server@sha256:${KOMBOE_SERVER_DIGEST:?set to the digest printed by the main image job}" in text
-    assert "ghcr.io/godeskio/komboe-clients@sha256:${KOMBOE_CLIENTS_DIGEST:?set to the digest printed by the main image job}" in text
-    assert "ghcr.io/godeskio/komboe-marketing@sha256:${KOMBOE_MARKETING_DIGEST:?set to the digest printed by the main image job}" in text
+    assert "gitgoat.io/godesk/komboe-server@sha256:${KOMBOE_SERVER_DIGEST:?set to the digest printed by the main image job}" in text
+    assert "gitgoat.io/godesk/komboe-clients@sha256:${KOMBOE_CLIENTS_DIGEST:?set to the digest printed by the main image job}" in text
+    assert "gitgoat.io/godesk/komboe-marketing@sha256:${KOMBOE_MARKETING_DIGEST:?set to the digest printed by the main image job}" in text
     assert "komboe-downloads:/var/komboe-downloads" in text
     assert "4173" in text
     assert 'restart: "no"' in text
@@ -45,7 +45,7 @@ def main():
     assert "condition: service_completed_successfully" in text
     workflow = (ROOT / ".github/workflows/ci.yml").read_text()
     assert "refs/heads/main" in workflow
-    assert "ghcr.io" in workflow
+    assert "gitgoat.io" in workflow
     assert "containerimage.digest" in workflow
     assert "docker/Dockerfile.server" in workflow
     assert "docker/Dockerfile.clients" in workflow

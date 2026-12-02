@@ -9,14 +9,14 @@
 # (android/latest.json and the APK). Do not create a downloads.komboe.com DNS record.
 services:
   clients:
-    image: ghcr.io/godeskio/komboe-clients@sha256:${KOMBOE_CLIENTS_DIGEST:?set to the digest printed by the main image job}
+    image: gitgoat.io/godesk/komboe-clients@sha256:${KOMBOE_CLIENTS_DIGEST:?set to the digest printed by the main image job}
     restart: "no"
     volumes:
       - web-vault:/web-vault
       - extension:/extension
 
   server:
-    image: ghcr.io/godeskio/komboe-server@sha256:${KOMBOE_SERVER_DIGEST:?set to the digest printed by the main image job}
+    image: gitgoat.io/godesk/komboe-server@sha256:${KOMBOE_SERVER_DIGEST:?set to the digest printed by the main image job}
     depends_on:
       clients:
         condition: service_completed_successfully
@@ -48,7 +48,7 @@ services:
       start_period: 30s
 
   marketing:
-    image: ghcr.io/godeskio/komboe-marketing@sha256:${KOMBOE_MARKETING_DIGEST:?set to the digest printed by the main image job}
+    image: gitgoat.io/godesk/komboe-marketing@sha256:${KOMBOE_MARKETING_DIGEST:?set to the digest printed by the main image job}
     expose:
       - "4173"
     environment:

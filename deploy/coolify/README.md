@@ -8,8 +8,8 @@ The public origin already used by the sandbox is `https://sandbox.komboe.com`. T
 
 A push to `main` runs the `image` job in `.github/workflows/ci.yml`. That job runs `docker buildx build` for `docker/Dockerfile.server` and `docker/Dockerfile.clients` (`linux/amd64`, provenance and SBOM off) and pushes:
 
-- `ghcr.io/godeskio/komboe-server:<full git sha>`
-- `ghcr.io/godeskio/komboe-clients:<full git sha>`
+- `gitgoat.io/godesk/komboe-server:<full git sha>`
+- `gitgoat.io/godesk/komboe-clients:<full git sha>`
 
 Buildx writes `containerimage.digest` to a metadata file. The job prints that value with the `sha256:` prefix removed. Set these Coolify environment variables to those hex strings before deploying:
 
@@ -18,7 +18,7 @@ Buildx writes `containerimage.digest` to a metadata file. The job prints that va
 | `KOMBOE_SERVER_DIGEST` | no | Hex digest of `komboe-server` |
 | `KOMBOE_CLIENTS_DIGEST` | no | Hex digest of `komboe-clients` |
 
-The compose file pins `ghcr.io/godeskio/<name>@sha256:${DIGEST}`. Re-deploy after changing the two variables. The `clients` container copies the web vault into the `web-vault` volume and exits. The `server` container then starts from the new binary.
+The compose file pins `gitgoat.io/godesk/<name>@sha256:${DIGEST}`. Re-deploy after changing the two variables. The `clients` container copies the web vault into the `web-vault` volume and exits. The `server` container then starts from the new binary.
 
 ## Environment
 
