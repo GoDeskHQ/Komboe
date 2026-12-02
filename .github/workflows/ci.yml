@@ -186,7 +186,16 @@ jobs:
         run: |
           set -eu
           npm ci
-          npx playwright install --with-deps chromium
+          if grep -q '^ID=debian' /etc/os-release; then
+            # Playwright --with-deps only knows Ubuntu package names; install Debian equivalents.
+            sudo apt-get install -y --no-install-recommends fonts-liberation fonts-unifont fonts-noto-color-emoji \
+              libasound2t64 libatk-bridge2.0-0t64 libatk1.0-0t64 libatspi2.0-0t64 libcairo2 libcups2t64 \
+              libdbus-1-3 libdrm2 libgbm1 libglib2.0-0t64 libnspr4 libnss3 libpango-1.0-0 libx11-6 libxcb1 \
+              libxcomposite1 libxdamage1 libxext6 libxfixes3 libxkbcommon0 libxrandr2 xvfb
+            npx playwright install chromium
+          else
+            npx playwright install --with-deps chromium
+          fi
       - name: Unlock a real encrypted cipher with PIN and pattern
         env:
           KOMBOE_SHOTS: ${{ github.workspace }}/angular-shots
