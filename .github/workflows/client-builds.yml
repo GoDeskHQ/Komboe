@@ -114,6 +114,7 @@ jobs:
         run: |
           set -eu
           pin=$(cat mobile/ANDROID_UPSTREAM_PIN)
+          rm -rf /tmp/bw-android
           git clone --depth 1 -b "$pin" https://github.com/bitwarden/android.git /tmp/bw-android
           python3 mobile/android_rebrand.py /tmp/bw-android
           echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > /tmp/komboe.keystore
@@ -168,6 +169,7 @@ jobs:
           /tmp/komboe-ci/bin/pip install --quiet Pillow fonttools brotli
           export PATH="/tmp/komboe-ci/bin:$PATH"
           pin=$(cat mobile/ANDROID_UPSTREAM_PIN)
+          rm -rf /tmp/bw-android
           git clone --depth 1 -b "$pin" https://github.com/bitwarden/android.git /tmp/bw-android
           python3 mobile/android_rebrand.py /tmp/bw-android
           python3 mobile/stamp-version.py /tmp/bw-android 2026111509 2026.11.15.9
