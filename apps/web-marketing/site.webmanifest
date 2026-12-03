@@ -1,1 +1,1 @@
-{"name":"Komboe","short_name":"Komboe","icons":[{"src":"assets/img/pwa-192.png","sizes":"192x192","type":"image/png"},{"src":"assets/img/pwa-512.png","sizes":"512x512","type":"image/png"}],"theme_color":"#0e0c18","background_color":"#0e0c18","display":"standalone"}
+{"name":"Komboe","short_name":"Komboe","icons":[{"src":"assets/img/pwa-192.png","sizes":"192x192","type":"image/png"},{"src":"assets/img/pwa-512.png","sizes":"512x512","type":"image/png"}],"theme_color":"#f0ede7","background_color":"#f0ede7","display":"standalone"}

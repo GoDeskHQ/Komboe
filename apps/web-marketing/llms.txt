@@ -9,7 +9,7 @@
 - [Pricing](https://komboe.com/pricing.html): Komboe plans for individuals, families and businesses. The free tier is available now.
 - [Downloads](https://komboe.com/downloads): Download Komboe for Android, desktop, browser extensions, the command line, and watch apps. Each file shows its version, size, SHA-256, and release date.
 - [Developers](https://komboe.com/developers.html): Komboe developer resources: source, self-hosting, command line, the assistant and security disclosure.
-- [Log in](https://komboe.com/login.html): Sign in to Komboe from the home page. One account for every Komboe app.
+- [Log in](https://komboe.com/login.html): Sign in to Komboe. One account for every Komboe app.
 - [Sign up](https://komboe.com/signup.html): Create your Komboe account with your email and master password.
 - [Privacy Policy (draft)](https://komboe.com/privacy.html): Draft Komboe privacy policy: what data we collect, why, your rights, and how your vault stays encrypted. Pending legal review.
 - [Terms of Service (draft)](https://komboe.com/terms.html): Draft Komboe terms of service for the hosted password manager. Pending legal review.

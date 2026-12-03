@@ -139,11 +139,123 @@
  * The vault header wordmark reuses the side-nav foreground token, which is white
  * in both themes. That is correct on the dark side nav and invisible on the light
  * header (background-alt is near white). Unlayered so it beats the utility.
- * Navy on light, cream on dark.
+ * Official ink on light, cream on dark.
  */
 .theme_light bit-landing-header .tw-fill-fg-nav {
-  fill: #0b1b33;
+  fill: #060601;
 }
 .theme_dark bit-landing-header .tw-fill-fg-nav {
-  fill: #f0ece7;
+  fill: #f0ede7;
+}
+
+/* Komboe premium design pass: official black padlock-K on off-white. Ink + cream, no gold. */
+html.theme_light {
+  --color-background: 247 245 240;
+  --color-background-alt: 240 237 231;
+  --color-background-alt2: 26 25 22;
+  --color-primary-100: 230 227 220;
+  --color-primary-300: 90 88 82;
+  --color-primary-600: 6 6 1;
+  --color-primary-700: 6 6 1;
+  --color-text-main: 6 6 1;
+  --color-text-muted: 92 90 84;
+  --color-marketing-logo: 6 6 1;
+  --color-nav-bg-brand: 247 245 240;
+  --color-nav-bg-brand-soft: 240 237 231;
+  --color-nav-fg: 6 6 1;
+}
+html.theme_light body {
+  background-color: #f0ede7 !important;
+}
+html.theme_dark body {
+  background-color: #161512 !important;
+}
+
+/* Half-and-half logo login */
+@media (min-width: 900px) {
+  .kb-auth-layout {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr auto;
+    min-height: 100vh;
+    background: #f0ede7;
+  }
+  .kb-auth-layout > bit-landing-header,
+  .kb-auth-layout > header {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.7), transparent 58%),
+      #f0ede7;
+    border-right: 1px solid rgba(6, 6, 1, 0.12);
+  }
+  .kb-auth-layout > bit-landing-header a,
+  .kb-auth-layout > header a {
+    width: min(42vw, 280px) !important;
+    padding: 0 !important;
+    align-self: center !important;
+  }
+  .kb-auth-layout > main {
+    grid-column: 2;
+    grid-row: 1;
+    z-index: 2;
+    background: rgba(247, 245, 240, 0.72);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+  }
+  .kb-auth-layout > bit-landing-footer,
+  .kb-auth-layout > footer {
+    grid-column: 2;
+    grid-row: 2;
+    z-index: 2;
+    background: rgba(247, 245, 240, 0.72);
+  }
+  .kb-auth-layout [class*="tw-opacity"] {
+    display: none !important;
+  }
+}
+.theme_dark .kb-auth-layout {
+  background: #161512;
+}
+.theme_dark .kb-auth-layout > bit-landing-header,
+.theme_dark .kb-auth-layout > header {
+  background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.05), transparent 58%), #161512;
+  border-right-color: rgba(240, 237, 231, 0.12);
+}
+
+/* Frosted glass sidebar */
+#bit-side-nav,
+app-side-nav,
+bit-side-nav {
+  background: rgba(247, 245, 240, 0.72) !important;
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(6, 6, 1, 0.12);
+  border-radius: 22px;
+  margin: 12px 0 12px 12px;
+  box-shadow: 0 18px 40px rgba(6, 6, 1, 0.08);
+  color: #060601 !important;
+  overflow: hidden;
+}
+html.theme_dark #bit-side-nav,
+html.theme_dark app-side-nav,
+html.theme_dark bit-side-nav {
+  background: rgba(22, 21, 18, 0.78) !important;
+  border-color: rgba(240, 237, 231, 0.14);
+  color: #f0ede7 !important;
+}
+#bit-side-nav a:hover,
+#bit-side-nav .tw-bg-nav-hover,
+#bit-side-nav [aria-current="page"] {
+  border-radius: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kb-auth-layout,
+  #bit-side-nav {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }

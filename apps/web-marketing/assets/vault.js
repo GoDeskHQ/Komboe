@@ -21,14 +21,14 @@ async function load() {
   const status = document.getElementById("dash-status");
   const token = sessionStorage.getItem(TOKEN_KEY);
   if (!token) {
-    status.textContent = "Sign in on the home page to open this vault.";
+    status.innerHTML = 'Sign in to open this vault. <a href="../login.html">Go to sign in</a>.';
     return;
   }
   const headers = { Authorization: "Bearer " + token, Accept: "application/json" };
   const profileResponse = await fetch("/api/accounts/profile", { headers, credentials: "omit" });
   if (profileResponse.status === 401 || profileResponse.status === 403) {
     sessionStorage.removeItem(TOKEN_KEY);
-    status.textContent = "That sign-in expired. Sign in again on the home page.";
+    status.innerHTML = 'That sign-in expired. <a href="../login.html">Sign in again</a>.';
     return;
   }
   if (!profileResponse.ok) {
@@ -37,15 +37,30 @@ async function load() {
   }
   const profile = await profileResponse.json();
   let count = "—";
+  let ciphers = [];
   const syncResponse = await fetch("/api/sync?excludeDomains=true", { headers, credentials: "omit" });
   if (syncResponse.ok) {
     const sync = await syncResponse.json();
-    count = String((sync.ciphers || []).length);
+    ciphers = sync.ciphers || [];
+    count = String(ciphers.length);
   }
   status.hidden = true;
   document.getElementById("dash-email").textContent = profile.email || "";
   document.getElementById("dash-name").textContent = profile.name || "Your vault";
   document.getElementById("dash-count").textContent = count;
+  const typesEl = document.getElementById("dash-types");
+  if (typesEl) {
+    const labels = {1: "logins", 2: "notes", 3: "cards", 4: "identities"};
+    const parts = [];
+    for (const [type, label] of Object.entries(labels)) {
+      const n = ciphers.filter((c) => String(c.type) === type).length;
+      if (n) parts.push(n + " " + label);
+    }
+    typesEl.textContent = parts.join(" · ");
+    typesEl.hidden = !parts.length;
+  }
+  const sideUser = document.getElementById("sidebar-user");
+  if (sideUser) sideUser.textContent = profile.email || "";
   document.getElementById("dash-body").hidden = false;
   const select = document.getElementById("email-interval");
   if (select && !select.options.length) {

@@ -102,7 +102,7 @@ def mark_g(h, attr):
     d = re.search(r'd="([^"]+)"', open(f"{B}/master/komboe-logo.svg").read()).group(1)
     return f'<g transform="scale({h / 1928:.6f}) translate(-468,-196)"><path{attr} d="{d}" transform="translate(1121,196)"/></g>'
 
-def logo_svg(viewbox, wordmark=True, cls="tw-fill-fg-nav", mark="#6D4AFF", ink="#16122B"):
+def logo_svg(viewbox, wordmark=True, cls="tw-fill-fg-nav", mark="#060601", ink="#060601"):
     _, _, w, h = (float(x) for x in viewbox.split())
     attr = f' class="{cls}"' if cls else f' fill="{ink}"'
     text = f'<path{attr} d="{sora_path("Komboe", h, h * 1.0, w - h * 1.05)}"/>' if wordmark else ""
@@ -121,7 +121,7 @@ for n in ["bitwarden-logo.icon.ts", "bitwarden-logo-beta.icon.ts", "password-man
           "side-nav-logo-beta.ts", "shield.ts"]:
     p = f"{C}/libs/assets/src/svg/svgs/{n}"
     if os.path.exists(p): rw(p, svg_ts)
-for p, mk, ink in [(f"{C}/apps/web/src/images/logo.svg", "#6D4AFF", "#16122B"), (f"{C}/apps/web/src/images/logo-white.svg", "#FFFFFF", "#FFFFFF")]:
+for p, mk, ink in [(f"{C}/apps/web/src/images/logo.svg", "#060601", "#060601"), (f"{C}/apps/web/src/images/logo-white.svg", "#FFFFFF", "#FFFFFF")]:
     if os.path.exists(p):
         rw(p, lambda t, mk=mk, ink=ink: logo_svg(re.search(r'viewBox="([^"]+)"', t).group(1), cls="", mark=mk, ink=ink) + "\n"
            if re.search(r'viewBox="([^"]+)"', t) else t)
